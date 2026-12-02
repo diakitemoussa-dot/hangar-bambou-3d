@@ -8,6 +8,10 @@ Ce que fait le site
 - Marcher : vue à la première personne (ZQSD ou flèches, Maj = courir, glisser = regarder ; joystick sur téléphone). Les murs et poteaux bloquent le passage.
 - AR : Android (Chrome) = réalité augmentée WebXR ; iPhone = AR Quick Look (fichier USDZ) ; ordinateur = code QR.
 
+En ligne : https://diakitemoussa-dot.github.io/hangar-bambou-3d/   (dépôt : github.com/diakitemoussa-dot/hangar-bambou-3d, GitHub Pages sur la branche main)
+Mise à jour : git add -A, git commit, git push : le site se met à jour en 1 à 2 minutes.
+Textures HD : activées par défaut sur ordinateur, bouton « Textures HD » dans la liste ; ?q=hd ou ?q=std pour forcer. Fichiers dans assets/tex/ (régénérables avec tools/make_textures.py).
+
 Lancer en local
   python -m http.server 8765        (dans ce dossier)  puis ouvrir http://127.0.0.1:8765/
   (ouvrir index.html en double-clic ne marche pas : les modules JS exigent un serveur)
