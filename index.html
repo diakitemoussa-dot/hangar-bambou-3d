@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F8F3EA">
+  <title>Hangar en bambou · Modèle 3D interactif</title>
+  <meta name="description" content="Explore un hangar en bambou en 3D : cache ou isole chaque élément, regarde le montage en animation et pose-le chez toi en réalité augmentée.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.3M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-solo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></symbol>
+      <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5v4.2h4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-ar" viewBox="0 0 24 24"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.4 7.6 12 12l7.6-4.4M12 12v8.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-rot-l" viewBox="0 0 24 24"><path d="M5 11a7 7 0 1 1 2 5M5 5v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-rot-r" viewBox="0 0 24 24"><path d="M19 11a7 7 0 1 0-2 5M19 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.6" r="2.2" fill="currentColor"/><path d="M9.5 21l2.2-6.2-2.4-2.4.9-4.4L13 9l2.6 2.2 2.4.6M9.2 12.4 7 14.6M11.7 14.8 14.6 18l.8 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <canvas id="gl" aria-label="Modèle 3D du hangar en bambou" tabindex="0"></canvas>
+
+  <!-- Chargement -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="loader-card">
+      <svg class="loader-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 34 32 12l26 22" fill="none" stroke="#55415D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 33v19h36V33" fill="none" stroke="#55415D" stroke-width="4" stroke-linejoin="round"/><path d="M26 52V40h12v12" fill="#F9D58B" stroke="#55415D" stroke-width="3" stroke-linejoin="round"/></svg>
+      <h1>Hangar en bambou</h1>
+      <p id="loaderText">Chargement du modèle 3D…</p>
+      <div class="bar"><span id="loaderBar"></span></div>
+    </div>
+  </div>
+
+  <!-- Barre du haut -->
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 34 32 12l26 22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 33v19h36V33" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>
+      <div><strong>Hangar en bambou</strong><span>Modèle 3D interactif</span></div>
+    </div>
+    <nav class="presets" aria-label="Points de vue" id="presets"></nav>
+    <button id="walkBtn" class="walk-pill" type="button"><svg><use href="#i-walk"/></svg><span>Marcher</span></button>
+  </header>
+
+  <!-- Liste des éléments -->
+  <aside id="panel" class="panel" aria-label="Éléments du modèle">
+    <div class="panel-head">
+      <div>
+        <h2>Éléments</h2>
+        <p id="panelCount">0 / 0 visibles</p>
+      </div>
+      <button class="chip" id="showAll" type="button">Tout afficher</button>
+      <button class="icon-btn only-mobile" id="panelClose" type="button" aria-label="Fermer la liste"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="groups" class="groups"></div>
+    <div id="info" class="info" hidden>
+      <strong id="infoTitle"></strong>
+      <p id="infoText"></p>
+    </div>
+    <p class="tip">Touche un élément dans le modèle pour le repérer. <b>Œil</b> : cacher. <b>Cible</b> : l’isoler.</p>
+    <button id="hqBtn" class="chip hq" type="button" aria-pressed="false" title="Textures réalistes (relief, grain, rugosité). Plus lourd sur téléphone.">Textures HD : non</button>
+  </aside>
+
+  <!-- Barre du bas -->
+  <div id="dock" class="dock">
+    <div class="step" aria-live="polite"><span id="stepLabel">Montage terminé</span></div>
+    <div class="dock-row">
+      <button id="playBtn" class="play" type="button" aria-label="Lire l’animation de montage">
+        <svg><use id="playIcon" href="#i-play"/></svg><span id="playText">Lancer l’animation</span>
+      </button>
+      <div class="scrub">
+        <input id="scrub" type="range" min="0" max="1000" value="1000" step="1" aria-label="Avancement de l’animation">
+        <div class="ticks" id="ticks"></div>
+        <div class="time"><span id="tNow">0,0 s</span><span id="tEnd">0,0 s</span></div>
+      </div>
+      <button id="speedBtn" class="chip speed" type="button" aria-label="Vitesse de lecture">×1</button>
+      <button id="layersBtn" class="icon-btn only-mobile" type="button" aria-label="Afficher la liste des éléments"><svg><use href="#i-layers"/></svg></button>
+      <button id="arBtn" class="ar" type="button"><svg><use href="#i-ar"/></svg><span>Voir en AR</span></button>
+    </div>
+  </div>
+
+  <!-- Mode marche -->
+  <div id="walkHud" class="walk-hud" hidden>
+    <p id="walkHint"></p>
+    <button id="walkExit" class="chip solid" type="button">Quitter la marche</button>
+    <div id="joy" class="joy" aria-label="Joystick pour marcher"><i id="joyKnob"></i></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Fenêtre QR (ordinateur) -->
+  <div id="qrModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+      <button class="icon-btn modal-x" id="qrClose" type="button" aria-label="Fermer"><svg><use href="#i-close"/></svg></button>
+      <h3 id="qrTitle">Ouvre le hangar chez toi</h3>
+      <p>La réalité augmentée marche sur téléphone. Scanne ce code avec ton <b>Android</b> ou ton <b>iPhone</b>, puis touche <b>« Voir en AR »</b>.</p>
+      <div id="qrBox" class="qr"></div>
+      <input id="qrUrl" class="qr-url" readonly aria-label="Adresse du site">
+      <button id="qrCopy" class="chip" type="button">Copier le lien</button>
+    </div>
+  </div>
+
+  <!-- Surcouche AR (WebXR) -->
+  <div id="arOverlay" class="ar-overlay" hidden>
+    <div class="ar-top">
+      <p id="arHint">Bouge doucement ton téléphone pour repérer le sol.</p>
+      <button class="icon-btn solid" id="arExit" type="button" aria-label="Quitter la réalité augmentée"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="ar-bar">
+      <button class="icon-btn solid" id="arRotL" type="button" aria-label="Tourner à gauche"><svg><use href="#i-rot-l"/></svg></button>
+      <button class="icon-btn solid" id="arRotR" type="button" aria-label="Tourner à droite"><svg><use href="#i-rot-r"/></svg></button>
+      <button class="icon-btn solid" id="arMinus" type="button" aria-label="Réduire"><svg><use href="#i-minus"/></svg></button>
+      <button class="icon-btn solid" id="arPlus" type="button" aria-label="Agrandir"><svg><use href="#i-plus"/></svg></button>
+      <button class="chip solid" id="arReal" type="button">Taille réelle</button>
+      <button class="icon-btn solid" id="arPlay" type="button" aria-label="Lire le montage"><svg><use id="arPlayIcon" href="#i-play"/></svg></button>
+      <button class="icon-btn solid" id="arMove" type="button" aria-label="Déplacer"><svg><use href="#i-move"/></svg></button>
+    </div>
+  </div>
+
+  <script src="vendor/qr/qrcode.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

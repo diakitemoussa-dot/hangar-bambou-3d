@@ -1,0 +1,36 @@
+HANGAR EN BAMBOU - SITE 3D INTERACTIF
+=====================================
+
+Ce que fait le site
+- Vue 3D : tourner (souris / un doigt), zoomer (molette / pincer), déplacer (clic droit / deux doigts).
+- Liste des éléments : cacher un élément (œil), l'isoler (cible), tout réafficher. Toucher un élément dans le modèle le repère.
+- Animation : le montage du hangar (poteaux, fermes, pannes, faîtière, bâche, couverture en fibre). Bouton « Lancer l'animation », barre de progression, vitesse x1 / x1,5 / x2 / x0,5.
+- Marcher : vue à la première personne (ZQSD ou flèches, Maj = courir, glisser = regarder ; joystick sur téléphone). Les murs et poteaux bloquent le passage.
+- AR : Android (Chrome) = réalité augmentée WebXR ; iPhone = AR Quick Look (fichier USDZ) ; ordinateur = code QR.
+
+Lancer en local
+  python -m http.server 8765        (dans ce dossier)  puis ouvrir http://127.0.0.1:8765/
+  (ouvrir index.html en double-clic ne marche pas : les modules JS exigent un serveur)
+
+Publier (obligatoire pour l'AR : il faut du https)
+  Mettre tout le dossier sur GitHub Pages (ou Netlify, Vercel...).
+
+Mettre à jour le modèle
+  1. Dans Blender, garder les noms d'objets (voir ci-dessous) puis exporter : assets/hangar.glb (animation incluse) et assets/hangar.usdz (iPhone).
+  2. Les noms d'objets sont lus par js/app.js (liste GROUPES) : un nouvel objet doit y être ajouté pour apparaître dans la liste.
+
+Objets Blender -> éléments du site
+  Poteaux_Bambou             Poteaux
+  Fermes_Chevrons_Entraits   Fermes : chevrons et entraits
+  Pannes_Horizontales        Pannes horizontales
+  Faitiere                   Faîtière
+  Cordage_01..03             Cordages
+  Bache_Plastique            Bâche plastique
+  Couverture_Fibre           Couverture en fibre végétale
+  Batiment_Murs_Portes       Murs, portes et façade
+  Sol_Carrelage              Sol carrelé
+
+Limites connues
+  - L'AR iPhone montre le modèle entier (les éléments cachés restent visibles) ; sur Android WebXR, les éléments cachés restent cachés.
+  - Les textures du bambou sont générées pour l'export (le fichier Blender garde ses matériaux d'origine).
+  - three.js (r160) et qrcode-generator sont copiés dans vendor/ : le site marche sans CDN (seules les polices Google ont besoin d'internet).
