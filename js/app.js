@@ -2,15 +2,15 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ARController } from './ar.js?v=20261203k';
-import { HQTextures } from './hq.js?v=20261203k';
-import { makeLawn } from './lawn.js?v=20261203k';
+import { ARController } from './ar.js?v=20261203l';
+import { HQTextures } from './hq.js?v=20261203l';
+import { makeLawn } from './lawn.js?v=20261203l';
 
 /* ------------------------------------------------------------------ *
  *  Contenu : les noms de nœuds sont ceux du fichier Blender (GLB)
  * ------------------------------------------------------------------ */
-const MODEL_URL = 'assets/hangar.glb?v=20261203k';
-const USDZ_URL = 'assets/hangar.usdz?v=20261203k';
+const MODEL_URL = 'assets/hangar.glb?v=20261203l';
+const USDZ_URL = 'assets/hangar.usdz?v=20261203l';
 
 const GROUPES = [
   { id: 'ossature', titre: 'Ossature en bambou', items: [
@@ -207,7 +207,7 @@ const skyMat = new THREE.ShaderMaterial({
     }`,
 });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), skyMat); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
-const EARTH_COLOR = 0xc9c5bd;                         // terrain : une seule couleur unie (gris clair). Change cette valeur pour une autre couleur, ex. 0xffffff (blanc) ou 0x8f8a82 (gris foncé).
+const EARTH_COLOR = 0x85817a;                         // terrain : une seule couleur unie (gris clair). Change cette valeur pour une autre couleur, ex. 0xc9c5bd (gris clair) ou 0x6f6c66 (gris foncé).
 const earth = new THREE.Mesh(new THREE.CircleGeometry(1400, 64), new THREE.MeshStandardMaterial({ color: EARTH_COLOR, roughness: 1, metalness: 0 }));
 earth.rotation.x = -Math.PI / 2; earth.position.y = -0.14; earth.receiveShadow = true; scene.add(earth);
 const FOG = new THREE.Fog(HORIZON, 60, 520); scene.fog = FOG;
