@@ -134,20 +134,45 @@ S = 1024
 from PIL import ImageDraw, ImageFilter
 # ----------------------------------------------------------------- gazon : brins d'herbe vus de dessus (tuile de 1,2 m)
 img = Image.new('RGB', (S, S), (30, 62, 22)); dr = ImageDraw.Draw(img); rg = np.random.default_rng(170)
-dark, light = np.array((38, 86, 26)), np.array((128, 196, 62))
-for _ in range(42000):
-    x, y = int(rg.integers(0, S)), int(rg.integers(0, S)); ang = rg.uniform(0, 2 * np.pi); L = rg.uniform(10, 30)
+dark, light = np.array((26, 74, 18)), np.array((150, 214, 66))
+for _ in range(26000):
+    x, y = int(rg.integers(0, S)), int(rg.integers(0, S)); ang = rg.uniform(0, 2 * np.pi); L = rg.uniform(16, 44)
     ex, ey = np.cos(ang) * L, np.sin(ang) * L; k = rg.random() ** 1.4
     col = tuple(int(v) for v in (dark * (1 - k) + light * k + np.array((rg.uniform(-4, 10), rg.uniform(-6, 6), rg.uniform(-4, 4)))).clip(0, 255))
-    wd = int(rg.choice([1, 2, 2, 3]))
+    wd = int(rg.choice([2, 3, 3, 4]))
     for ox in (-S, 0, S):
         for oy in (-S, 0, S):
             if -40 < x + ox < S + 40 and -40 < y + oy < S + 40: dr.line([(x + ox, y + oy), (x + ox + ex, y + oy + ey)], fill=col, width=wd)
 img = img.filter(ImageFilter.GaussianBlur(0.7))
 la = np.asarray(img, float) / 255
-shade = 0.86 + 0.22 * fbm((S, S), 120, 180, 3)[..., None]
+shade = 0.68 + 0.55 * fbm((S, S), 90, 180, 3)[..., None]
 la = la * shade
 save('lawn_c.jpg', la, 88)
 lum = (la[..., 1] * 0.7 + la[..., 0] * 0.3)
 save('lawn_n.png', normal_map(gauss(lum, 0.8, 0.8), 6.0))
+
+# ----------------------------------------------------------------- dallage de pierre grise irrégulière avec joints (tuile de 2,4 m), comme les dalles de la vidéo
+S = 1024; rg = np.random.default_rng(210); G = 6; cell = S / G
+ij = np.array([(i, j) for i in range(G) for j in range(G)], float)
+pts = (ij + 0.5 + rg.uniform(-0.36, 0.36, ij.shape)) * cell; N = len(pts)
+sh = [(dx, dy) for dx in (-S, 0, S) for dy in (-S, 0, S)]
+allp = np.concatenate([pts + np.array(s_) for s_ in sh]).astype(np.float32); ids = np.tile(np.arange(N), len(sh))
+F1 = np.empty((S, S), np.float32); F2 = np.empty((S, S), np.float32); ID = np.empty((S, S), np.int32)
+Yg, Xg = np.mgrid[0:S, 0:S]
+WX = (noise((S, S), 55, 55, 230) - 0.5) * 70; WY = (noise((S, S), 55, 55, 231) - 0.5) * 70      # bords ondulés : dalles irrégulières
+for r0 in range(0, S, 64):
+    px = (Xg[r0:r0 + 64] + WX[r0:r0 + 64]).reshape(-1, 1).astype(np.float32); py = (Yg[r0:r0 + 64] + WY[r0:r0 + 64]).reshape(-1, 1).astype(np.float32)
+    d = np.sqrt((px - allp[:, 0]) ** 2 + (py - allp[:, 1]) ** 2); a1 = d.argmin(1); ar = np.arange(len(a1)); d1 = d[ar, a1].copy(); d[ar, a1] = 1e9
+    F1[r0:r0 + 64] = d1.reshape(-1, S); F2[r0:r0 + 64] = d.min(1).reshape(-1, S); ID[r0:r0 + 64] = ids[a1].reshape(-1, S)
+edge = F2 - F1
+joint = np.clip(1 - edge / 10.0, 0, 1) ** 1.4                       # joints (mortier)
+bevel = np.clip(edge / 26.0, 0, 1) ** 0.6
+base = rg.uniform(0.46, 0.66, N); tint = rg.uniform(-1, 1, (N, 3)) * np.array([0.014, 0.007, -0.010]); off = rg.uniform(-0.05, 0.05, N)
+cell_col = base[ID][..., None] + tint[ID]
+stain = fbm((S, S), 70, 220, 4); fin2 = noise((S, S), 1.0, 1.0, 221); grain2 = noise((S, S), 2.6, 2.6, 222)
+slab = cell_col * (0.84 + 0.30 * stain[..., None]) * (0.92 + 0.16 * fin2[..., None]) * (0.86 + 0.14 * bevel[..., None])
+mortar = np.array([0.30, 0.285, 0.26]) * (0.9 + 0.2 * grain2[..., None])
+stone = slab * (1 - joint[..., None]) + mortar * joint[..., None]
+save('stone_c.jpg', stone, 88)
+save('stone_n.png', normal_map(off[ID] + 0.07 * bevel + 0.025 * grain2 + 0.02 * fin2 - 0.55 * joint, 7.0))
 print('terminé')

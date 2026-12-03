@@ -21,8 +21,12 @@ const SPEC = {
   Fibre_1_natte_rayee: { n: 'natte_n.png', ns: 1.0 },
 };
 // gazon (plaques vertes = matériau Carrelage_bois.003) : couleur de base partout, relief en mode HD
-const LAWN_BASE = { c: 'lawn_c.jpg', tile: 1.2, white: true };
+const LAWN_BASE = { c: 'lawn_c.jpg', tile: 0.4, white: true };
 const LAWN_HD = { ...LAWN_BASE, n: 'lawn_n.png', ns: 0.9 };
+// pierre : le matériau Carrelage_bois.002 (le chemin, non vert) devient un dallage de pierre grise, comme dans la vidéo
+const STONE_BASE = { c: 'stone_c.jpg', tile: 2.4, white: true };
+const STONE_HD = { ...STONE_BASE, n: 'stone_n.png', ns: 1.0 };
+const isGreen = (m) => m.color.g > m.color.r * 1.05;
 
 
 export class HQTextures {
@@ -71,10 +75,10 @@ export class HQTextures {
 
   _specFor(m) {
     if (SPEC[m.name]) return SPEC[m.name];
-    if (m.name.startsWith('Carrelage_bois.') && m.color.g > m.color.r * 1.05) return LAWN_HD;      // les plaques vertes = gazon
+    if (m.name.startsWith('Carrelage_bois.')) return isGreen(m) ? LAWN_HD : STONE_HD;      // plaques vertes = gazon, les autres = pierre
     return null;
   }
-  _baseSpecFor(m) { return (m.name.startsWith('Carrelage_bois.') && m.color.g > m.color.r * 1.05) ? LAWN_BASE : null; }
+  _baseSpecFor(m) { return m.name.startsWith('Carrelage_bois.') ? (isGreen(m) ? LAWN_BASE : STONE_BASE) : null; }
 
   async _apply(m, spec, force = false) {
     if (!this.saved.has(m)) this.saved.set(m, { map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, color: m.color.clone(), roughness: m.roughness, ns: m.normalScale.clone() });

@@ -168,10 +168,15 @@ svg { width: 22px; height: 22px; flex: none; }
 .play.pulse { animation: halo 1.8s ease-out infinite; }
 @keyframes halo { 0% { box-shadow: 0 6px 16px rgba(233, 189, 95, .5), 0 0 0 0 rgba(249, 213, 139, .9); } 100% { box-shadow: 0 6px 16px rgba(233, 189, 95, .5), 0 0 0 18px rgba(249, 213, 139, 0); } }
 .walk-hud { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
-.walk-hud p { position: absolute; left: 50%; top: calc(92px + var(--safe-t)); transform: translateX(-50%); margin: 0; padding: 9px 16px; max-width: min(560px, 90vw);
+.walk-hud p { position: absolute; left: 50%; top: calc(92px + var(--safe-t)); transform: translateX(-50%); margin: 0; padding: 9px 16px; max-width: min(640px, 90vw);
   text-align: center; border-radius: 16px; background: rgba(62, 46, 69, .82); color: var(--cream); font: 600 13.5px/1.4 var(--font-h); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .walk-hud #walkExit { position: absolute; left: 50%; top: calc(150px + var(--safe-t)); transform: translateX(-50%); pointer-events: auto; height: 40px; }
 .walk-hud::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255, 255, 255, .85); box-shadow: 0 0 0 1.5px rgba(62, 46, 69, .55); }
+.walk-tip { position: absolute; left: 50%; top: 57%; transform: translateX(-50%); max-width: 90vw; padding: 9px 18px; border-radius: 99px; background: var(--gold); color: var(--plum-d);
+  font: 700 14px var(--font-h); text-align: center; box-shadow: var(--shadow); pointer-events: none; animation: pop .2s ease; }
+body.walking .dock { display: none; }
+body.walking .joy { bottom: calc(46px + var(--safe-b)); }
+@media (max-width: 760px) { body.walking .demos { display: none; } }
 .joy { display: none; position: absolute; left: 22px; bottom: calc(190px + var(--safe-b)); width: 130px; height: 130px; border-radius: 50%; pointer-events: auto; touch-action: none;
   background: rgba(255, 252, 246, .55); border: 2px solid rgba(85, 65, 93, .3); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .joy i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--plum); box-shadow: 0 6px 16px rgba(85, 65, 93, .4); }

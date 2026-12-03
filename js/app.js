@@ -2,14 +2,15 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ARController } from './ar.js?v=20261203h';
-import { HQTextures } from './hq.js?v=20261203h';
+import { ARController } from './ar.js?v=20261203k';
+import { HQTextures } from './hq.js?v=20261203k';
+import { makeLawn } from './lawn.js?v=20261203k';
 
 /* ------------------------------------------------------------------ *
  *  Contenu : les noms de nœuds sont ceux du fichier Blender (GLB)
  * ------------------------------------------------------------------ */
-const MODEL_URL = 'assets/hangar.glb?v=20261203h';
-const USDZ_URL = 'assets/hangar.usdz?v=20261203h';
+const MODEL_URL = 'assets/hangar.glb?v=20261203k';
+const USDZ_URL = 'assets/hangar.usdz?v=20261203k';
 
 const GROUPES = [
   { id: 'ossature', titre: 'Ossature en bambou', items: [
@@ -85,6 +86,18 @@ const ETAPES = {
  *  (temps = image Blender / 24). Les autres pièces restent en place. Positions de caméra en coordonnées Blender (x, y, z).
  * ------------------------------------------------------------------ */
 const FPS = 24;
+/* Mécanismes actionnables à la main en mode marche. Chacun a une « fenêtre de pose » dans l'animation (de fermé à ouvert), qu'on pilote avec u (0 -> 1).
+   axis = sens (repère de la scène) dans lequel u augmente ; travel = course en mètres (pour convertir un glissement de souris en u). */
+const MECH = {
+  rideau: { items: ['rideau', 'cordes_rideau'], nodes: ['Rideau_Store', 'Rideau_Rouleau', 'Rideau_Barre', 'Rideau_Cordes_Haut', 'Rideau_Cordes_Bas', 'Rideau_Poignees'],
+            f0: 366, f1: 426, axis: [0, -1, 0], travel: 1.82, nom: 'le rideau', verbes: ['Enrouler', 'Dérouler'] },
+  coul:   { items: ['coul_mob', 'coul_fix'], nodes: ['Coulissant_Panneaux_Mobiles'],
+            f0: 540, f1: 600, axis: [1, 0, 0], travel: 1.68, nom: 'les panneaux coulissants', verbes: ['Ouvrir', 'Fermer'] },
+  bar:    { items: ['bar_mob', 'bar_fix'], nodes: ['Barriere_Ouest_Mobiles'],
+            f0: 730, f1: 790, axis: [0, 0, -1], travel: 1.7, nom: 'la barrière ouest', verbes: ['Ouvrir', 'Fermer'] },
+};
+const inter = { on: false, clips: null, others: null, mech: {}, targets: [], meshes: new Map() };
+let aim = null; const aimIds = new Set(); let grab = null;
 const DEMOS = {
   rideau: {
     titre: 'Le rideau', f0: 358, f1: 522, fov: 58,
@@ -213,6 +226,7 @@ window.addEventListener('resize', resize);
  *  État
  * ------------------------------------------------------------------ */
 let model = null, mixer = null, action = null, clip = null, duration = 0, hq = null;
+let grass = null;                                  // brins d'herbe 3D sur la plaque verte
 let fullAction = null, fullDuration = 0, fullSteps = [], demoId = null, demoActs = null; const gOff = new THREE.Vector3(); const demoCache = new Map(); let demoHidden = [];
 let playing = false, speedIdx = 0; const SPEEDS = [1, 1.5, 2, 0.5];
 const nodeToItem = new Map(); const itemById = new Map();
@@ -273,6 +287,10 @@ function onLoaded(gltf) {
   buildUI(); buildSteps(); fullSteps = steps; buildAppear(); applyWaiting(); initDemos(); fitPresets(); resize();
   // textures réalistes (PBR) : projection d'UV à l'état final, puis chargement en arrière-plan
   hq = new HQTextures({ renderer, sun, earth }); hq.prepareUV(model); hq.applyBase(model);
+  // gazon en 3D : des milliers de brins semés sur la plaque verte (matériau Carrelage_bois.003)
+  { let patch = null, mi = 0;
+    model.traverse((o) => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; const k = ms.findIndex((m) => m.name === 'Carrelage_bois.003'); if (k >= 0) { patch = o; mi = ms.length > 1 ? k : null; } });
+    if (patch) { grass = makeLawn(patch, { materialIndex: mi, maxBlades: HQ_DEFAULT ? 90000 : 30000, density: HQ_DEFAULT ? 4200 : 1800 }); if (grass) { scene.add(grass); grass.visible = vis.get('murs') !== false; } } }
   const hqBtn = $('#hqBtn');
   const setHQ = async (on) => {
     hqBtn.setAttribute('aria-pressed', String(on)); hqBtn.textContent = on ? 'Textures HD : oui' : 'Textures HD : non'; hqBtn.classList.toggle('on', on);
@@ -296,7 +314,7 @@ function onLoaded(gltf) {
     $('#loader').classList.add('done');
     if (action) { action.time = 0; mixer.update(0); updateScrub(); setTimeout(() => { play(); toast('Le hangar se monte : regarde la construction !'); }, 900); }
   }, 350);
-  if (DEBUG) window.__app = { THREE, scene, camera, controls, model, itemById, vis, get action() { return action; }, setVisible, select, solo, play, togglePlay, goPreset, enterWalk, exitWalk, walk, startDemo, exitDemo, get demoId() { return demoId; }, get duration() { return duration; } };
+  if (DEBUG) window.__app = { THREE, scene, camera, controls, model, itemById, vis, get action() { return action; }, setVisible, select, solo, play, togglePlay, goPreset, enterWalk, exitWalk, walk, inter, startDemo, exitDemo, get demoId() { return demoId; }, get duration() { return duration; } };
 }
 
 /* ------------------------------------------------------------------ *
@@ -382,6 +400,7 @@ function buildUI() {
 let hoverId = null;
 function setVisible(id, v, quiet = false) {
   vis.set(id, v); itemById.get(id).nodes.forEach((n) => { n.userData.userVis = v; syncVis(n); });
+  if (id === 'murs' && grass) grass.visible = v;                     // le gazon fait partie de l'élément « Murs, portes et façade »
   if (soloId && v === false && soloId === id) { soloId = null; soloBackup = null; }
   if (!quiet) refreshUI();
 }
@@ -419,7 +438,7 @@ function refreshUI() {
 const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2(); let down = null;
 canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
 canvas.addEventListener('pointerup', (e) => {
-  if (!down || !model) return;
+  if (!down || !model || walk.on) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null;
   if (moved > 6 || dt > 500) return;
   ptr.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
@@ -459,7 +478,7 @@ const appearAt = new Map();                       // nom de nœud -> instant (s)
 function buildAppear() { for (const tr of clip.tracks) { const [n, p] = tr.name.split('.'); if (p === 'position') appearAt.set(n, Math.min(appearAt.get(n) ?? Infinity, tr.times[0])); } }
 function syncVis(n) { n.visible = n.userData.userVis !== false && !n.userData.waiting; }
 function applyWaiting() {
-  const t = (!demoId && fullAction) ? fullAction.time : Infinity;               // en démonstration : tout est en place
+  const t = (!demoId && !inter.on && fullAction) ? fullAction.time : Infinity;   // en démonstration ou en marche : tout est en place
   for (const [, it] of itemById) for (const n of it.nodes) {
     const w = t < (appearAt.get(n.name) ?? -1) - 1e-3;
     if (n.userData.waiting !== w) { n.userData.waiting = w; syncVis(n); }
@@ -555,6 +574,84 @@ function initDemos() {
 }
 
 /* ------------------------------------------------------------------ *
+ *  Actionner les mécanismes en mode marche : clic / tap = ouvrir-fermer, glisser = déplacer à la main, touche E = agir
+ * ------------------------------------------------------------------ */
+const REACH = 4.6, pray = new THREE.Raycaster();
+function startInteractive() {
+  if (inter.on || !clip || !model) return;
+  if (demoId) exitDemo(false);
+  const all = new Set(Object.values(MECH).flatMap((m) => m.nodes)), nodeOf = (t) => t.name.split('.')[0];
+  if (!inter.clips) {
+    inter.clips = { others: new THREE.AnimationClip('inter_autres', clip.duration, clip.tracks.filter((t) => !all.has(nodeOf(t)))), mech: {} };
+    for (const [k, m] of Object.entries(MECH)) {
+      const own = new THREE.AnimationClip('inter_' + k, clip.duration, clip.tracks.filter((t) => m.nodes.includes(nodeOf(t))));
+      inter.clips.mech[k] = THREE.AnimationUtils.subclip(own, 'inter_' + k + '_pose', m.f0, m.f1 + 1, FPS);
+    }
+  }
+  const aO = mixer.clipAction(inter.clips.others); aO.setLoop(THREE.LoopOnce, 1); aO.clampWhenFinished = true; aO.reset().play(); aO.paused = true; aO.time = clip.duration;
+  inter.others = aO; inter.mech = {};
+  for (const k of Object.keys(MECH)) {
+    const act = mixer.clipAction(inter.clips.mech[k]); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.reset().play(); act.paused = true; act.time = 0;
+    inter.mech[k] = { act, u: 0, target: null, dur: inter.clips.mech[k].duration };
+  }
+  fullAction.enabled = false; playing = false; inter.on = true; mixer.update(0);
+  inter.targets = []; inter.meshes = new Map();
+  for (const [k, m] of Object.entries(MECH)) for (const id of m.items) itemById.get(id).nodes.forEach((n) => n.traverse((o) => { if (o.isMesh) { inter.targets.push({ o, mech: k }); inter.meshes.set(o, k); } }));
+  applyWaiting();
+}
+function stopInteractive() {
+  if (!inter.on) return;
+  inter.others?.stop(); Object.values(inter.mech).forEach((m) => m.act.stop());
+  inter.on = false; inter.mech = {}; inter.others = null; aim = null; aimIds.clear(); grab = null; $('#walkTip').hidden = true;
+  fullAction.enabled = true; fullAction.reset().play(); fullAction.paused = true; fullAction.time = fullDuration;
+  action = fullAction; duration = fullDuration; steps = fullSteps; playing = false; mixer.update(0); refreshPlay(); updateScrub();
+}
+function pickMech(ndcX, ndcY) {
+  pray.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera); pray.far = REACH;
+  const visibleUp = (o) => { while (o) { if (o.visible === false) return false; o = o.parent; } return true; };
+  const list = [...inter.meshes.keys(), ...solids.map((s) => s.o)].filter(visibleUp);            // les murs et poteaux bloquent le regard
+  const hit = pray.intersectObjects(list, false)[0];
+  if (!hit || !inter.meshes.has(hit.object)) return null;
+  return { mech: inter.meshes.get(hit.object), point: hit.point, dist: hit.distance };
+}
+function toggleMech(k) { const st = inter.mech[k]; if (st) st.target = st.u < 0.5 ? 1 : 0; }
+function tryGrab(e) {
+  if (!inter.on) return false;
+  const r = pickMech((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1); if (!r) return false;
+  const st = inter.mech[r.mech], axis = new THREE.Vector3(...MECH[r.mech].axis);
+  const p0 = r.point.clone().project(camera), p1 = r.point.clone().add(axis).project(camera);
+  const dx = (p1.x - p0.x) * window.innerWidth / 2, dy = -(p1.y - p0.y) * window.innerHeight / 2, pxPerM = Math.hypot(dx, dy);
+  grab = { id: e.pointerId, mech: r.mech, x0: e.clientX, y0: e.clientY, u0: st.u, dir: new THREE.Vector2(dx, dy).normalize(), pxPerM, moved: false, t0: performance.now() };
+  st.target = null; $('#walkTip').hidden = true; try { canvas.setPointerCapture?.(e.pointerId); } catch { /* pointeur synthétique */ } return true;
+}
+window.addEventListener('pointermove', (e) => {
+  if (!grab || e.pointerId !== grab.id) return;
+  const dx = e.clientX - grab.x0, dy = e.clientY - grab.y0; if (Math.hypot(dx, dy) > 6) grab.moved = true;
+  if (grab.pxPerM > 25) inter.mech[grab.mech].u = THREE.MathUtils.clamp(grab.u0 + (dx * grab.dir.x + dy * grab.dir.y) / (grab.pxPerM * MECH[grab.mech].travel), 0, 1);
+});
+const endGrab = (e) => {
+  if (!grab || e.pointerId !== grab.id) return;
+  const quick = performance.now() - grab.t0 < 450;
+  if ((!grab.moved && quick) || (grab.moved && grab.pxPerM <= 25)) toggleMech(grab.mech);             // simple clic / tap (ou geste dans l'axe de la vue) : ouvre ou ferme
+  grab = null;
+};
+window.addEventListener('pointerup', endGrab); window.addEventListener('pointercancel', endGrab);
+function stepInteractive(dt) {
+  for (const st of Object.values(inter.mech)) {
+    if (st.target !== null) { const d = st.target - st.u; st.u += Math.sign(d) * Math.min(Math.abs(d), dt / 2.0); if (Math.abs(st.target - st.u) < 1e-4) { st.u = st.target; st.target = null; } }
+    st.act.time = st.u * st.dur;
+  }
+  mixer.update(0);
+  // ce qu'on vise (viseur au centre de l'écran)
+  const r = grab ? null : pickMech(0, 0); aim = r ? r.mech : null; aimIds.clear();
+  const tip = $('#walkTip');
+  if (aim) {
+    MECH[aim].items.forEach((i) => aimIds.add(i)); const m = MECH[aim], st = inter.mech[aim];
+    tip.textContent = (TOUCH ? 'Touche ou glisse : ' : 'Clique ou glisse · E : ') + m.verbes[st.u < 0.5 ? 0 : 1] + ' ' + m.nom; tip.hidden = false;
+  } else tip.hidden = true;
+}
+
+/* ------------------------------------------------------------------ *
  *  Mode « marcher dans le modèle » (vue à la première personne)
  *  Clavier : ZQSD / WASD / flèches · Maj = courir · glisser = regarder
  *  Téléphone : joystick à gauche, glisser à droite pour regarder
@@ -569,13 +666,16 @@ function enterWalk() {
   controls.enabled = false; camera.fov = 72; camera.near = 0.05; camera.updateProjectionMatrix();
   walk.pos.set(sizeBox.x * 0.24, EYE, sizeBox.z * 0.08); walk.yaw = Math.PI / 2; walk.pitch = -0.02;   // départ : côté est, face aux portes
   solids = []; for (const id of ['murs', 'poteaux', 'coul_mob', 'coul_fix', 'bar_mob', 'bar_fix']) itemById.get(id).nodes.forEach((n) => n.traverse((o) => { if (o.isMesh) solids.push({ o, id }); }));
+  startInteractive();
   $('#walkHud').hidden = false; document.body.classList.add('walking');
   $('#walkBtn').classList.add('on'); [...$('#presets').children].forEach((b) => b.id !== 'walkBtn' && b.classList.remove('on'));
-  $('#walkHint').textContent = TOUCH ? 'Joystick pour marcher · glisse sur l’écran pour regarder autour de toi' : 'ZQSD ou flèches pour marcher · Maj pour courir · glisse la souris pour regarder · Échap pour sortir';
+  $('#walkHint').textContent = TOUCH ? 'Joystick pour marcher · glisse pour regarder · touche ou glisse le rideau et les panneaux pour les actionner'
+    : 'ZQSD ou flèches : marcher · Maj : courir · glisse : regarder · clique ou glisse le rideau et les panneaux pour les actionner · Échap : sortir';
   setPanelOpen(false); camera.clearViewOffset(); camera.updateProjectionMatrix();
 }
 function exitWalk(restore) {
   if (!walk.on) return;
+  stopInteractive();
   walk.on = false; walk.keys.clear(); walk.joy.x = walk.joy.y = 0; walk.look = null; $('#joyKnob').style.transform = '';
   camera.near = 0.1; camera.fov = walk.saved.fov; resize();
   if (restore) { camera.position.copy(walk.saved.pos); controls.target.copy(walk.saved.tgt); }
@@ -587,12 +687,13 @@ function exitWalk(restore) {
 $('#walkExit').addEventListener('click', () => exitWalk(true));
 window.addEventListener('keydown', (e) => {
   if (!walk.on) return; const c = e.code;
+  if (c === 'KeyE' && inter.on && aim) { toggleMech(aim); e.preventDefault(); return; }
   if (['KeyW', 'KeyZ', 'KeyA', 'KeyQ', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'].includes(c)) { walk.keys.add(c); e.preventDefault(); }
 });
 window.addEventListener('keyup', (e) => walk.keys.delete(e.code));
 window.addEventListener('blur', () => walk.keys.clear());
 // regarder autour : glisser sur la scène
-canvas.addEventListener('pointerdown', (e) => { if (walk.on && !walk.look) walk.look = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerdown', (e) => { if (!walk.on) return; if (tryGrab(e)) return; if (!walk.look) walk.look = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
 window.addEventListener('pointermove', (e) => {
   if (!walk.on || !walk.look || e.pointerId !== walk.look.id) return;
   const k = TOUCH ? 0.0042 : 0.0030;
@@ -640,7 +741,7 @@ function stepWalk(dt) {
  * ------------------------------------------------------------------ */
 const tmpC = new THREE.Color(0xF9D58B);
 function pulse(t) {
-  const hot = new Set([selId, hoverId].filter(Boolean));
+  const hot = new Set([selId, hoverId, ...aimIds].filter(Boolean));
   for (const [id, it] of itemById) {
     const on = hot.has(id), k = on ? 0.22 + 0.16 * Math.sin(t * 0.005) : 0;
     it.nodes.forEach((n) => n.traverse((o) => {
@@ -655,10 +756,11 @@ renderer.setAnimationLoop((now, frame) => {
   stepTween(now);
   const xr = renderer.xr.isPresenting;                       // en AR : plus de ciel ni de sol, on voit la vraie pièce
   sky.visible = earth.visible = !xr; scene.fog = xr ? null : FOG;
-  if (walk.on) stepWalk(dt);
+  if (walk.on) { stepWalk(dt); if (inter.on) stepInteractive(dt); }
   if (!xr) { sky.position.copy(camera.position); skyMat.uniforms.uTime.value = now * 0.001; if (!walk.on) controls.update(); }
   window.__ar?.update(frame);
   if (model) pulse(now);
+  if (grass) grass.userData.update(now * 0.001);
   renderer.render(scene, camera);
 });
 
@@ -666,7 +768,7 @@ renderer.setAnimationLoop((now, frame) => {
  *  Divers
  * ------------------------------------------------------------------ */
 window.addEventListener('keydown', (e) => {
-  if (e.target.matches('input, textarea')) return;
+  if (e.target?.matches?.('input, textarea')) return;
   if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
   if (e.key === 'Escape') { if (walk.on) exitWalk(true); select(null); $('#qrModal').hidden = true; }
 });

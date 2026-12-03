@@ -8,6 +8,7 @@ Ce que fait le site
     Le rideau (on tire les poignées : il s'enroule, on relâche : il se déroule), Les panneaux coulissants (côté sud), La barrière ouest (le mur du bout est caché le temps de la démo).
     « Le montage complet » relance l'animation depuis le début. Les flèches dorées (liste : « Flèches repères ») montrent le geste.
 - Animation : le montage du hangar (poteaux, fermes, pannes, faîtière, bâche, couverture en fibre). Bouton « Lancer l'animation », barre de progression, vitesse x1 / x1,5 / x2 / x0,5.
+- Marcher : on peut AUSSI actionner à la main le rideau, les panneaux coulissants (sud) et la barrière (ouest) : clic ou tap = ouvrir/fermer, glisser = les déplacer comme pour de vrai, touche E = agir sur ce que vise le viseur. Portée : 4,6 m.
 - Marcher : vue à la première personne (ZQSD ou flèches, Maj = courir, glisser = regarder ; joystick sur téléphone). Les murs et poteaux bloquent le passage.
 - AR : Android (Chrome) = réalité augmentée WebXR ; iPhone = AR Quick Look (fichier USDZ) ; ordinateur = code QR.
 
