@@ -4,6 +4,9 @@ HANGAR EN BAMBOU - SITE 3D INTERACTIF
 Ce que fait le site
 - Vue 3D : tourner (souris / un doigt), zoomer (molette / pincer), déplacer (clic droit / deux doigts).
 - Liste des éléments : cacher un élément (œil), l'isoler (cible), tout réafficher. Toucher un élément dans le modèle le repère.
+- « Comment ça marche ? » (carte à gauche, pastilles sur téléphone) : 3 démonstrations séparées, chacune ne fait bouger que son mécanisme et place la caméra devant :
+    Le rideau (on tire les poignées : il s'enroule, on relâche : il se déroule), Les panneaux coulissants (côté sud), La barrière ouest (le mur du bout est caché le temps de la démo).
+    « Le montage complet » relance l'animation depuis le début. Les flèches dorées (liste : « Flèches repères ») montrent le geste.
 - Animation : le montage du hangar (poteaux, fermes, pannes, faîtière, bâche, couverture en fibre). Bouton « Lancer l'animation », barre de progression, vitesse x1 / x1,5 / x2 / x0,5.
 - Marcher : vue à la première personne (ZQSD ou flèches, Maj = courir, glisser = regarder ; joystick sur téléphone). Les murs et poteaux bloquent le passage.
 - AR : Android (Chrome) = réalité augmentée WebXR ; iPhone = AR Quick Look (fichier USDZ) ; ordinateur = code QR.
@@ -19,6 +22,9 @@ Lancer en local
 Publier (obligatoire pour l'AR : il faut du https)
   Mettre tout le dossier sur GitHub Pages (ou Netlify, Vercel...).
 
+Démonstrations : leurs fenêtres de temps sont dans js/app.js (DEMOS, en images Blender / 24). Si tu changes l'animation dans Blender, mets ces numéros d'images à jour.
+Après un changement, incrémente le numéro de version (?v=...) dans index.html et js/app.js, pour que les visiteurs rechargent le nouveau fichier.
+
 Mettre à jour le modèle
   1. Dans Blender, garder les noms d'objets (voir ci-dessous) puis exporter : assets/hangar.glb (animation incluse) et assets/hangar.usdz (iPhone).
   2. Les noms d'objets sont lus par js/app.js (liste GROUPES) : un nouvel objet doit y être ajouté pour apparaître dans la liste.
@@ -31,6 +37,13 @@ Objets Blender -> éléments du site
   Cordage_01..03             Cordages
   Bache_Plastique            Bâche plastique
   Couverture_Fibre           Couverture en fibre végétale
+  Ouverture_Cadre            Cadre de l'ouverture (pignon est)
+  Rideau_Store / _Rouleau / _Barre             Rideau en lattes de bambou
+  Rideau_Cordes_Haut / _Cordes_Bas / _Poignees Cordes, poulies et poignées
+  Coulissant_Panneaux_Mobiles / _Fixes / Coulissant_Rails   Fermeture coulissante du côté sud
+  Barriere_Ouest_Mobiles / _Fixes / _Rails / _Poteau        Barrière ajourée du côté ouest
+  Pot_Plante_01 / 02         Plantes en pot
+  Guide_Fleche_* (6)         Flèches repères des démonstrations
   Pignon_Ouest_Fibre / Pignon_Est_Fibre   Pignons en fibre (extrémités triangulaires du toit)
   Batiment_Murs_Portes       Murs, portes et façade
   Sol_Carrelage              Sol carrelé

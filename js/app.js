@@ -8,8 +8,8 @@ import { HQTextures } from './hq.js';
 /* ------------------------------------------------------------------ *
  *  Contenu : les noms de nœuds sont ceux du fichier Blender (GLB)
  * ------------------------------------------------------------------ */
-const MODEL_URL = 'assets/hangar.glb';
-const USDZ_URL = 'assets/hangar.usdz';
+const MODEL_URL = 'assets/hangar.glb?v=20261203d';
+const USDZ_URL = 'assets/hangar.usdz?v=20261203d';
 
 const GROUPES = [
   { id: 'ossature', titre: 'Ossature en bambou', items: [
@@ -32,6 +32,36 @@ const GROUPES = [
     { id: 'pignons', nom: 'Pignons en fibre', noeuds: ['Pignon_Ouest_Fibre', 'Pignon_Est_Fibre'], couleur: '#c9964f',
       info: 'Les deux extrémités triangulaires du toit, fermées avec la même natte de fibres végétales.' },
   ] },
+  { id: 'rideau', titre: 'Rideau du pignon est', items: [
+    { id: 'ouverture', nom: 'Cadre de l’ouverture', noeuds: ['Ouverture_Cadre'], couleur: '#c98f4b',
+      info: 'Cadre de bambou autour de l’ouverture percée dans le pignon est : 1,8 m de large, de la base du pignon jusqu’en haut.' },
+    { id: 'rideau', nom: 'Rideau en lattes de bambou', noeuds: ['Rideau_Store', 'Rideau_Rouleau', 'Rideau_Barre'], couleur: '#d9a85a',
+      info: 'Rideau enroulable : fines lattes de bambou, barre en haut, rouleau en bas. Il reste dans l’ouverture, un peu plus étroit qu’elle.' },
+    { id: 'cordes_rideau', nom: 'Cordes, poulies et poignées', noeuds: ['Rideau_Cordes_Haut', 'Rideau_Cordes_Bas', 'Rideau_Poignees'], couleur: '#5a3a1e',
+      info: 'Deux cordes passent sur des poulies en haut et redescendent à hauteur de main. On tire les poignées vers le bas : le rideau s’enroule.' },
+  ] },
+  { id: 'coulissant', titre: 'Fermeture coulissante (côté sud)', items: [
+    { id: 'coul_mob', nom: 'Vantaux mobiles', noeuds: ['Coulissant_Panneaux_Mobiles'], couleur: '#b9854a',
+      info: 'Ils glissent sur la voie extérieure, devant les vantaux fixes, et dégagent un passage de 1,68 m par travée.' },
+    { id: 'coul_fix', nom: 'Vantaux fixes', noeuds: ['Coulissant_Panneaux_Fixes'], couleur: '#d9a85a',
+      info: 'Sur la voie intérieure. Persiennes de bambou inclinées dans un cadre ; le dernier panneau, vers l’est, ne s’ouvre pas.' },
+    { id: 'coul_rail', nom: 'Rails', noeuds: ['Coulissant_Rails'], couleur: '#3a2418',
+      info: 'Un caisson sombre sous la panne, en haut, et deux rails posés au sol.' },
+  ] },
+  { id: 'barriere', titre: 'Barrière ajourée (côté ouest)', items: [
+    { id: 'bar_mob', nom: 'Vantaux mobiles (lattis)', noeuds: ['Barriere_Ouest_Mobiles'], couleur: '#b9854a',
+      info: 'Croix de Saint-André en haut, lattis carré ajouré en bas. Ils coulissent sur la voie extérieure.' },
+    { id: 'bar_fix', nom: 'Vantaux fixes (lames)', noeuds: ['Barriere_Ouest_Fixes'], couleur: '#d9a85a',
+      info: 'Croix de Saint-André en haut, lames verticales en bas.' },
+    { id: 'bar_rail', nom: 'Rails et poteau central', noeuds: ['Barriere_Ouest_Rails', 'Barriere_Ouest_Poteau'], couleur: '#3a2418',
+      info: 'Rail haut sombre, rails du bas, et un poteau de bambou au centre qui porte la poutre.' },
+  ] },
+  { id: 'divers', titre: 'Décor et repères', items: [
+    { id: 'plantes', nom: 'Plantes en pot', noeuds: ['Pot_Plante_01', 'Pot_Plante_02'], couleur: '#2f6b35',
+      info: 'Deux pots en terre cuite avec de grandes feuilles vert foncé, posés contre le mur nord, comme dans la vidéo d’origine.' },
+    { id: 'guides', nom: 'Flèches repères', noeuds: ['Guide_Fleche_Tirer', 'Guide_Fleche_Relacher', 'Guide_Fleche_Ouvrir', 'Guide_Fleche_Fermer', 'Guide_Fleche_Ouvrir_Ouest', 'Guide_Fleche_Fermer_Ouest'], couleur: '#f0a020',
+      info: 'Les flèches dorées montrent le geste à faire pendant les démonstrations (tirer, relâcher, pousser, ramener).' },
+  ] },
   { id: 'batiment', titre: 'Bâtiment', items: [
     { id: 'murs', nom: 'Murs, portes et façade', noeuds: ['Batiment_Murs_Portes'], couleur: '#e7dccb',
       info: 'Murs enduits, grandes portes en bois sombre, claustra décoratif et boîtier blanc.' },
@@ -43,6 +73,40 @@ const ETAPES = {
   Poteaux_Bambou: 'Dressage des poteaux', Fermes_Chevrons_Entraits: 'Pose des fermes', Pannes_Horizontales: 'Pose des pannes',
   Faitiere: 'Pose de la faîtière', Bache_Plastique: 'Pose de la bâche', Couverture_Fibre: 'Couverture en fibre végétale',
   Pignon_Ouest_Fibre: 'Fermeture des pignons', Pignon_Est_Fibre: 'Fermeture des pignons',
+  Ouverture_Cadre: 'Cadre de l’ouverture', Rideau_Store: 'Pose du rideau', Rideau_Rouleau: 'Pose du rideau', Rideau_Barre: 'Pose du rideau',
+  Rideau_Cordes_Haut: 'Pose du rideau', Rideau_Cordes_Bas: 'Pose du rideau', Rideau_Poignees: 'Pose du rideau',
+  Coulissant_Rails: 'Pose des rails coulissants', Coulissant_Panneaux_Fixes: 'Pose des panneaux coulissants', Coulissant_Panneaux_Mobiles: 'Pose des panneaux coulissants',
+  Barriere_Ouest_Rails: 'Pose de la barrière ouest', Barriere_Ouest_Poteau: 'Pose de la barrière ouest', Barriere_Ouest_Fixes: 'Pose de la barrière ouest', Barriere_Ouest_Mobiles: 'Pose de la barrière ouest',
+  Pot_Plante_01: 'Les plantes en pot', Pot_Plante_02: 'Les plantes en pot',
+};
+
+/* ------------------------------------------------------------------ *
+ *  Démonstrations : chacune ne fait jouer que son mécanisme, sur sa fenêtre de temps dans l'animation
+ *  (temps = image Blender / 24). Les autres pièces restent en place. Positions de caméra en coordonnées Blender (x, y, z).
+ * ------------------------------------------------------------------ */
+const FPS = 24;
+const DEMOS = {
+  rideau: {
+    titre: 'Le rideau', f0: 358, f1: 522, fov: 58,
+    noeuds: ['Rideau_Store', 'Rideau_Rouleau', 'Rideau_Barre', 'Rideau_Cordes_Haut', 'Rideau_Cordes_Bas', 'Rideau_Poignees', 'Guide_Fleche_Tirer', 'Guide_Fleche_Relacher'],
+    cam: { pos: [3.4, 3.72, 2.0], tgt: [12.0, 3.72, 3.2] },
+    etapes: [[366, 426, 'On tire les poignées vers le bas : le rideau s’enroule'], [426, 456, 'Le rideau reste enroulé : l’ouverture est dégagée'], [456, 516, 'On relâche : le rideau se déroule et referme l’ouverture']],
+    msg: 'On tire les poignées vers le bas : le rideau s’enroule.',
+  },
+  coulissant: {
+    titre: 'Les panneaux coulissants', f0: 532, f1: 708, fov: 46,
+    noeuds: ['Coulissant_Panneaux_Mobiles', 'Guide_Fleche_Ouvrir', 'Guide_Fleche_Fermer'],
+    cam: { pos: [6.0, -9.2, 2.6], tgt: [6.0, 0, 1.5] },
+    etapes: [[540, 600, 'On pousse chaque vantail : il glisse devant le vantail fixe'], [600, 640, 'Les trois passages sont ouverts'], [640, 700, 'On ramène les vantaux : la façade se referme']],
+    msg: 'Côté sud : les vantaux mobiles glissent pour ouvrir les passages.',
+  },
+  barriere: {
+    titre: 'La barrière ouest', f0: 722, f1: 898, fov: 46, cacher: ['murs'],
+    noeuds: ['Barriere_Ouest_Mobiles', 'Guide_Fleche_Ouvrir_Ouest', 'Guide_Fleche_Fermer_Ouest'],
+    cam: { pos: [-9.5, 3.7, 2.4], tgt: [0, 3.7, 1.6] },
+    etapes: [[730, 790, 'On pousse les vantaux lattis : ils glissent devant les vantaux à lames'], [790, 830, 'Les deux passages sont ouverts'], [830, 890, 'On les ramène : la barrière se referme (sans être pleine)']],
+    msg: 'Le mur du bout est caché pour voir la barrière ajourée.',
+  },
 };
 
 /* ------------------------------------------------------------------ *
@@ -148,6 +212,7 @@ window.addEventListener('resize', resize);
  *  État
  * ------------------------------------------------------------------ */
 let model = null, mixer = null, action = null, clip = null, duration = 0, hq = null;
+let fullAction = null, fullDuration = 0, fullSteps = [], demoId = null, demoActs = null; const gOff = new THREE.Vector3(); const demoCache = new Map(); let demoHidden = [];
 let playing = false, speedIdx = 0; const SPEEDS = [1, 1.5, 2, 0.5];
 const nodeToItem = new Map(); const itemById = new Map();
 const vis = new Map();                  // id -> bool
@@ -191,7 +256,7 @@ function onLoaded(gltf) {
   clip = gltf.animations[0];
   if (clip) {
     duration = clip.duration;
-    action = mixer.clipAction(clip); action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true;
+    action = mixer.clipAction(clip); action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; fullAction = action; fullDuration = duration;
     action.play(); action.paused = true; action.time = duration; mixer.update(0);
     mixer.addEventListener('finished', () => { playing = false; refreshPlay(); });
   }
@@ -200,11 +265,11 @@ function onLoaded(gltf) {
   // centre du hangar : on l'amène à l'origine pour que les vues et l'AR soient simples
   const box = new THREE.Box3();
   ['poteaux', 'fermes', 'pannes', 'faitiere', 'fibre'].forEach((id) => itemById.get(id).nodes.forEach((n) => box.expandByObject(n)));
-  box.getCenter(center); box.getSize(sizeBox);
+  box.getCenter(center); box.getSize(sizeBox); gOff.copy(center);
   model.position.set(-center.x, 0, -center.z);
   center.set(0, sizeBox.y * 0.42, 0);
 
-  buildUI(); buildSteps(); fitPresets(); resize();
+  buildUI(); buildSteps(); fullSteps = steps; initDemos(); fitPresets(); resize();
   // textures réalistes (PBR) : projection d'UV à l'état final, puis chargement en arrière-plan
   hq = new HQTextures({ renderer, sun, earth }); hq.prepareUV(model);
   const hqBtn = $('#hqBtn');
@@ -230,7 +295,7 @@ function onLoaded(gltf) {
     $('#loader').classList.add('done');
     if (action) { action.time = 0; mixer.update(0); updateScrub(); setTimeout(() => { play(); toast('Le hangar se monte : regarde la construction !'); }, 900); }
   }, 350);
-  if (DEBUG) window.__app = { THREE, scene, camera, controls, model, itemById, vis, get action() { return action; }, setVisible, select, solo, play, togglePlay, goPreset, enterWalk, exitWalk, walk };
+  if (DEBUG) window.__app = { THREE, scene, camera, controls, model, itemById, vis, get action() { return action; }, setVisible, select, solo, play, togglePlay, goPreset, enterWalk, exitWalk, walk, startDemo, exitDemo, get demoId() { return demoId; }, get duration() { return duration; } };
 }
 
 /* ------------------------------------------------------------------ *
@@ -262,6 +327,12 @@ function goPreset(k, ms = 1000, silent = false) {
   tween = { t0: performance.now(), ms, from, to: p, fov: k === 'interieur' ? 68 : (window.innerWidth / window.innerHeight < 0.8 ? 55 : 42), fov0: camera.fov };
   controls.minDistance = k === 'interieur' ? 0.1 : 1.5;
   if (!silent) controls.enabled = false;
+}
+function flyTo(pos, tgt, fov, ms = 1100) {
+  if (walk.on) exitWalk(false);
+  activePreset = null; [...$('#presets').children].forEach((b) => b.classList.remove('on'));
+  tween = { t0: performance.now(), ms, from: { pos: camera.position.clone(), tgt: controls.target.clone() }, to: { pos, target: tgt }, fov, fov0: camera.fov };
+  controls.minDistance = 0.1; controls.enabled = false;
 }
 function stepTween(now) {
   if (!tween) return;
@@ -303,8 +374,8 @@ function buildUI() {
     wrap.append(sec);
   }
   $('#showAll').addEventListener('click', () => { soloId = null; soloBackup = null; for (const id of vis.keys()) setVisible(id, true, true); refreshUI(); toast('Tous les éléments sont visibles'); });
-  $('#layersBtn').addEventListener('click', () => $('#panel').classList.toggle('open'));
-  $('#panelClose').addEventListener('click', () => $('#panel').classList.remove('open'));
+  $('#layersBtn').addEventListener('click', () => setPanelOpen(!$('#panel').classList.contains('open')));
+  $('#panelClose').addEventListener('click', () => setPanelOpen(false));
   refreshUI();
 }
 let hoverId = null;
@@ -356,7 +427,7 @@ canvas.addEventListener('pointerup', (e) => {
   for (const h of hits) {
     let o = h.object;
     while (o && !nodeToItem.has(o.name)) o = o.parent;
-    if (o) { const it = nodeToItem.get(o.name); select(it.id, false); toast(it.nom); if (window.innerWidth <= 760) $('#panel').classList.add('open'); return; }
+    if (o) { const it = nodeToItem.get(o.name); select(it.id, false); toast(it.nom); if (window.innerWidth <= 760) setPanelOpen(true); return; }
   }
   select(null);
 });
@@ -369,17 +440,22 @@ function buildSteps() {
   if (!clip) { $('#dock').querySelector('.scrub').style.opacity = .4; return; }
   const byNode = new Map();
   for (const tr of clip.tracks) {
-    const [name, prop] = tr.name.split('.'); if (prop !== 'position') continue;
+    const [name, prop] = tr.name.split('.'); if (prop !== 'position' || name.startsWith('Guide_')) continue;
     byNode.set(name, { start: tr.times[0], end: tr.times[tr.times.length - 1] });
   }
   const all = [...byNode].map(([n, v]) => ({ node: n, ...v, label: ETAPES[n] || n })).sort((a, b) => a.start - b.start);
   steps = []; for (const st of all) { const prev = steps.find((x) => x.label === st.label); if (prev) { prev.end = Math.max(prev.end, st.end); prev.start = Math.min(prev.start, st.start); } else steps.push({ ...st }); }
-  $('#ticks').innerHTML = steps.map((s) => `<i style="left:${(s.start / duration) * 100}%" title="${s.label}"></i>`).join('');
-  $('#tEnd').textContent = fmt(duration);
+  for (const [id, d] of Object.entries(DEMOS)) steps.push({ node: 'demo_' + id, start: d.f0 / FPS, end: d.f1 / FPS, label: 'Démonstration : ' + d.titre.toLowerCase() });
+  steps.sort((a, b) => a.start - b.start); fullSteps = steps;
+  renderTicks();
   $('#scrub').addEventListener('input', onScrub);
   $('#playBtn').addEventListener('click', togglePlay);
   $('#speedBtn').addEventListener('click', () => { speedIdx = (speedIdx + 1) % SPEEDS.length; $('#speedBtn').textContent = '×' + String(SPEEDS[speedIdx]).replace('.', ','); });
   refreshPlay(); updateScrub();
+}
+function renderTicks() {
+  $('#ticks').innerHTML = steps.map((s) => `<i style="left:${(s.start / duration) * 100}%" title="${s.label}"></i>`).join('');
+  $('#tEnd').textContent = fmt(duration);
 }
 function togglePlay() { $('#playBtn').classList.remove('pulse'); playing ? pause() : play(); }
 function play() {
@@ -407,10 +483,62 @@ function updateScrub(fromUser = false) {
   const t = Math.min(duration, Math.max(0, action.time)); const p = (t / duration) * 1000;
   const s = $('#scrub'); if (!fromUser) s.value = p; s.style.setProperty('--p', (t / duration * 100) + '%');
   $('#tNow').textContent = fmt(t);
-  let label = 'Montage terminé';
-  if (t < 0.05 && steps.length) label = 'Début : les pièces attendent';
+  let label = demoId ? 'Démonstration terminée' : 'Montage terminé';
+  if (t < 0.05 && steps.length) label = demoId ? 'Prêt : lance la démonstration' : 'Début : les pièces attendent';
   else if (t < duration - 0.05) { const cur = steps.filter((x) => t >= x.start && t <= x.end + 0.05).pop() || steps.filter((x) => t > x.end).pop(); label = cur ? cur.label : 'Montage en cours'; }
   if ($('#stepLabel').textContent !== label) $('#stepLabel').textContent = label;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Démonstrations séparées : rideau, panneaux coulissants (sud), barrière ouest
+ * ------------------------------------------------------------------ */
+const fromBlender = (b) => new THREE.Vector3(b[0] - gOff.x, b[2], -b[1] - gOff.z);        // (x, y, z) Blender -> repère de la scène
+function setPanelOpen(on) { $('#panel').classList.toggle('open', on); document.body.classList.toggle('panel-open', on); }
+function demoClips(id) {
+  if (demoCache.has(id)) return demoCache.get(id);
+  const d = DEMOS[id], mine = new Set(d.noeuds), nodeOf = (t) => t.name.split('.')[0];
+  const others = new THREE.AnimationClip('autres_' + id, clip.duration, clip.tracks.filter((t) => !mine.has(nodeOf(t))));
+  const own = new THREE.AnimationClip('demo_' + id, clip.duration, clip.tracks.filter((t) => mine.has(nodeOf(t))));
+  const sub = THREE.AnimationUtils.subclip(own, 'demo_' + id + '_fenetre', d.f0, d.f1 + 1, FPS);
+  const c = { others, demo: sub }; demoCache.set(id, c); return c;
+}
+function startDemo(id) {
+  const d = DEMOS[id]; if (!d || !clip || !model) return;
+  if (walk.on) exitWalk(false);
+  const prev = demoActs;
+  const { others, demo } = demoClips(id);
+  const aOthers = mixer.clipAction(others); aOthers.setLoop(THREE.LoopOnce, 1); aOthers.clampWhenFinished = true; aOthers.reset().play(); aOthers.paused = true; aOthers.time = clip.duration;
+  const aDemo = mixer.clipAction(demo); aDemo.setLoop(THREE.LoopOnce, 1); aDemo.clampWhenFinished = true; aDemo.reset().play(); aDemo.paused = false;
+  fullAction.enabled = false;
+  if (prev) { prev.others.stop(); prev.demo.stop(); }
+  restoreDemoHidden(); demoActs = { others: aOthers, demo: aDemo };
+  demoId = id; action = aDemo; duration = demo.duration; playing = true; speedIdx = 0; $('#speedBtn').textContent = '×1';
+  steps = d.etapes.map(([a, b, label]) => ({ node: 'e', start: (a - d.f0) / FPS, end: (b - d.f0) / FPS, label }));
+  renderTicks(); $('#playBtn').classList.remove('pulse');
+  (d.cacher || []).forEach((k) => { if (vis.get(k)) { demoHidden.push(k); setVisible(k, false, true); } }); refreshUI();
+  flyTo(fromBlender(d.cam.pos), fromBlender(d.cam.tgt), d.fov, 1200);
+  document.querySelectorAll('.demo').forEach((b) => b.classList.toggle('on', b.dataset.demo === id));
+  $('#dock').classList.add('in-demo'); refreshPlay(); updateScrub(); toast(d.msg);
+}
+function restoreDemoHidden() { demoHidden.forEach((k) => setVisible(k, true, true)); demoHidden = []; refreshUI(); }
+function exitDemo(replayFull = false) {
+  if (!demoId) { if (replayFull) { fullAction.reset(); fullAction.time = 0; play(); } return; }
+  fullAction.enabled = true; fullAction.reset().play(); fullAction.paused = true; fullAction.time = fullDuration;
+  if (demoActs) { demoActs.others.stop(); demoActs.demo.stop(); demoActs = null; }
+  restoreDemoHidden();
+  demoId = null; action = fullAction; duration = fullDuration; steps = fullSteps; renderTicks();
+  document.querySelectorAll('.demo').forEach((b) => b.classList.remove('on')); $('#dock').classList.remove('in-demo');
+  playing = false; mixer.update(0);
+  if (replayFull) { action.reset(); action.time = 0; mixer.update(0); play(); } else { refreshPlay(); updateScrub(); }
+}
+function initDemos() {
+  document.querySelectorAll('.demo').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.demo;
+    if (id === 'montage') { exitDemo(true); goPreset('vue', 1100); toast('Le hangar se monte depuis le début'); return; }
+    startDemo(id);
+    if (window.innerWidth <= 760) setPanelOpen(false);
+  }));
+  $('#demosToggle')?.addEventListener('click', () => $('#demos').classList.toggle('collapsed'));
 }
 
 /* ------------------------------------------------------------------ *
@@ -427,11 +555,11 @@ function enterWalk() {
   walk.saved = { pos: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov };
   controls.enabled = false; camera.fov = 72; camera.near = 0.05; camera.updateProjectionMatrix();
   walk.pos.set(sizeBox.x * 0.24, EYE, sizeBox.z * 0.08); walk.yaw = Math.PI / 2; walk.pitch = -0.02;   // départ : côté est, face aux portes
-  solids = []; for (const id of ['murs', 'poteaux']) itemById.get(id).nodes.forEach((n) => n.traverse((o) => { if (o.isMesh) solids.push({ o, id }); }));
+  solids = []; for (const id of ['murs', 'poteaux', 'coul_mob', 'coul_fix', 'bar_mob', 'bar_fix']) itemById.get(id).nodes.forEach((n) => n.traverse((o) => { if (o.isMesh) solids.push({ o, id }); }));
   $('#walkHud').hidden = false; document.body.classList.add('walking');
   $('#walkBtn').classList.add('on'); [...$('#presets').children].forEach((b) => b.id !== 'walkBtn' && b.classList.remove('on'));
   $('#walkHint').textContent = TOUCH ? 'Joystick pour marcher · glisse sur l’écran pour regarder autour de toi' : 'ZQSD ou flèches pour marcher · Maj pour courir · glisse la souris pour regarder · Échap pour sortir';
-  $('#panel').classList.remove('open'); camera.clearViewOffset(); camera.updateProjectionMatrix();
+  setPanelOpen(false); camera.clearViewOffset(); camera.updateProjectionMatrix();
 }
 function exitWalk(restore) {
   if (!walk.on) return;
