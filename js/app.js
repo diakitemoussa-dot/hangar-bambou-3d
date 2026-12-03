@@ -29,6 +29,8 @@ const GROUPES = [
       info: 'Couche argentée posée sur la charpente pour garder la pluie dehors.' },
     { id: 'fibre', nom: 'Couverture en fibre végétale', noeuds: ['Couverture_Fibre'], couleur: '#e0b36a',
       info: 'Natte de fibres végétales tressées qui recouvre les deux pans, avec ses fines rayures vertes et bleues.' },
+    { id: 'pignons', nom: 'Pignons en fibre', noeuds: ['Pignon_Ouest_Fibre', 'Pignon_Est_Fibre'], couleur: '#c9964f',
+      info: 'Les deux extrémités triangulaires du toit, fermées avec la même natte de fibres végétales.' },
   ] },
   { id: 'batiment', titre: 'Bâtiment', items: [
     { id: 'murs', nom: 'Murs, portes et façade', noeuds: ['Batiment_Murs_Portes'], couleur: '#e7dccb',
@@ -40,6 +42,7 @@ const GROUPES = [
 const ETAPES = {
   Poteaux_Bambou: 'Dressage des poteaux', Fermes_Chevrons_Entraits: 'Pose des fermes', Pannes_Horizontales: 'Pose des pannes',
   Faitiere: 'Pose de la faîtière', Bache_Plastique: 'Pose de la bâche', Couverture_Fibre: 'Couverture en fibre végétale',
+  Pignon_Ouest_Fibre: 'Fermeture des pignons', Pignon_Est_Fibre: 'Fermeture des pignons',
 };
 
 /* ------------------------------------------------------------------ *
@@ -178,7 +181,7 @@ function onLoaded(gltf) {
   model.traverse((o) => { const it = nodeToItem.get(o.name); if (it && !it.nodes.includes(o)) it.nodes.push(o); });
   for (const [, it] of itemById) if (!it.nodes.length) console.warn('Élément sans objet 3D :', it.id);
   // matériaux visibles des deux côtés pour les nappes fines
-  for (const id of ['bache', 'fibre']) itemById.get(id).nodes.forEach((n) => n.traverse((o) => {
+  for (const id of ['bache', 'fibre', 'pignons']) itemById.get(id).nodes.forEach((n) => n.traverse((o) => {
     if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide; });
   }));
   root.add(model);
@@ -369,7 +372,8 @@ function buildSteps() {
     const [name, prop] = tr.name.split('.'); if (prop !== 'position') continue;
     byNode.set(name, { start: tr.times[0], end: tr.times[tr.times.length - 1] });
   }
-  steps = [...byNode].map(([n, v]) => ({ node: n, ...v, label: ETAPES[n] || n })).sort((a, b) => a.start - b.start);
+  const all = [...byNode].map(([n, v]) => ({ node: n, ...v, label: ETAPES[n] || n })).sort((a, b) => a.start - b.start);
+  steps = []; for (const st of all) { const prev = steps.find((x) => x.label === st.label); if (prev) { prev.end = Math.max(prev.end, st.end); prev.start = Math.min(prev.start, st.start); } else steps.push({ ...st }); }
   $('#ticks').innerHTML = steps.map((s) => `<i style="left:${(s.start / duration) * 100}%" title="${s.label}"></i>`).join('');
   $('#tEnd').textContent = fmt(duration);
   $('#scrub').addEventListener('input', onScrub);

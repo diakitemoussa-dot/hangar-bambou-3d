@@ -31,6 +31,7 @@ Objets Blender -> éléments du site
   Cordage_01..03             Cordages
   Bache_Plastique            Bâche plastique
   Couverture_Fibre           Couverture en fibre végétale
+  Pignon_Ouest_Fibre / Pignon_Est_Fibre   Pignons en fibre (extrémités triangulaires du toit)
   Batiment_Murs_Portes       Murs, portes et façade
   Sol_Carrelage              Sol carrelé
 
