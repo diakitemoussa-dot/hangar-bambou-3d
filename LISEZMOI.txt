@@ -23,7 +23,7 @@ Publier (obligatoire pour l'AR : il faut du https)
   Mettre tout le dossier sur GitHub Pages (ou Netlify, Vercel...).
 
 Démonstrations : leurs fenêtres de temps sont dans js/app.js (DEMOS, en images Blender / 24). Si tu changes l'animation dans Blender, mets ces numéros d'images à jour.
-Après un changement, incrémente le numéro de version (?v=...) dans index.html et js/app.js, pour que les visiteurs rechargent le nouveau fichier.
+Après un changement, incrémente le numéro de version (?v=...) partout : index.html et js/app.js (y compris ses imports de ar.js et hq.js), pour que les visiteurs rechargent le nouveau fichier.
 
 Mettre à jour le modèle
   1. Dans Blender, garder les noms d'objets (voir ci-dessous) puis exporter : assets/hangar.glb (animation incluse) et assets/hangar.usdz (iPhone).

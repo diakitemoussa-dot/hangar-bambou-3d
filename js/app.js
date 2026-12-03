@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ARController } from './ar.js';
-import { HQTextures } from './hq.js';
+import { ARController } from './ar.js?v=20261203h';
+import { HQTextures } from './hq.js?v=20261203h';
 
 /* ------------------------------------------------------------------ *
  *  Contenu : les noms de nœuds sont ceux du fichier Blender (GLB)
  * ------------------------------------------------------------------ */
-const MODEL_URL = 'assets/hangar.glb?v=20261203d';
-const USDZ_URL = 'assets/hangar.usdz?v=20261203d';
+const MODEL_URL = 'assets/hangar.glb?v=20261203h';
+const USDZ_URL = 'assets/hangar.usdz?v=20261203h';
 
 const GROUPES = [
   { id: 'ossature', titre: 'Ossature en bambou', items: [
@@ -194,7 +194,8 @@ const skyMat = new THREE.ShaderMaterial({
     }`,
 });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), skyMat); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
-const earth = new THREE.Mesh(new THREE.CircleGeometry(1400, 64), new THREE.MeshStandardMaterial({ color: 0x9c9a62, roughness: 1, metalness: 0 }));
+const EARTH_COLOR = 0xc9c5bd;                         // terrain : une seule couleur unie (gris clair). Change cette valeur pour une autre couleur, ex. 0xffffff (blanc) ou 0x8f8a82 (gris foncé).
+const earth = new THREE.Mesh(new THREE.CircleGeometry(1400, 64), new THREE.MeshStandardMaterial({ color: EARTH_COLOR, roughness: 1, metalness: 0 }));
 earth.rotation.x = -Math.PI / 2; earth.position.y = -0.14; earth.receiveShadow = true; scene.add(earth);
 const FOG = new THREE.Fog(HORIZON, 60, 520); scene.fog = FOG;
 
@@ -269,9 +270,9 @@ function onLoaded(gltf) {
   model.position.set(-center.x, 0, -center.z);
   center.set(0, sizeBox.y * 0.42, 0);
 
-  buildUI(); buildSteps(); fullSteps = steps; initDemos(); fitPresets(); resize();
+  buildUI(); buildSteps(); fullSteps = steps; buildAppear(); applyWaiting(); initDemos(); fitPresets(); resize();
   // textures réalistes (PBR) : projection d'UV à l'état final, puis chargement en arrière-plan
-  hq = new HQTextures({ renderer, sun, earth }); hq.prepareUV(model);
+  hq = new HQTextures({ renderer, sun, earth }); hq.prepareUV(model); hq.applyBase(model);
   const hqBtn = $('#hqBtn');
   const setHQ = async (on) => {
     hqBtn.setAttribute('aria-pressed', String(on)); hqBtn.textContent = on ? 'Textures HD : oui' : 'Textures HD : non'; hqBtn.classList.toggle('on', on);
@@ -380,7 +381,7 @@ function buildUI() {
 }
 let hoverId = null;
 function setVisible(id, v, quiet = false) {
-  vis.set(id, v); itemById.get(id).nodes.forEach((n) => { n.visible = v; });
+  vis.set(id, v); itemById.get(id).nodes.forEach((n) => { n.userData.userVis = v; syncVis(n); });
   if (soloId && v === false && soloId === id) { soloId = null; soloBackup = null; }
   if (!quiet) refreshUI();
 }
@@ -453,6 +454,17 @@ function buildSteps() {
   $('#speedBtn').addEventListener('click', () => { speedIdx = (speedIdx + 1) % SPEEDS.length; $('#speedBtn').textContent = '×' + String(SPEEDS[speedIdx]).replace('.', ','); });
   refreshPlay(); updateScrub();
 }
+/* Les pièces qui attendent leur animation sont invisibles : elles apparaissent à la première image de leur mouvement. */
+const appearAt = new Map();                       // nom de nœud -> instant (s) où son animation commence
+function buildAppear() { for (const tr of clip.tracks) { const [n, p] = tr.name.split('.'); if (p === 'position') appearAt.set(n, Math.min(appearAt.get(n) ?? Infinity, tr.times[0])); } }
+function syncVis(n) { n.visible = n.userData.userVis !== false && !n.userData.waiting; }
+function applyWaiting() {
+  const t = (!demoId && fullAction) ? fullAction.time : Infinity;               // en démonstration : tout est en place
+  for (const [, it] of itemById) for (const n of it.nodes) {
+    const w = t < (appearAt.get(n.name) ?? -1) - 1e-3;
+    if (n.userData.waiting !== w) { n.userData.waiting = w; syncVis(n); }
+  }
+}
 function renderTicks() {
   $('#ticks').innerHTML = steps.map((s) => `<i style="left:${(s.start / duration) * 100}%" title="${s.label}"></i>`).join('');
   $('#tEnd').textContent = fmt(duration);
@@ -480,6 +492,7 @@ function refreshPlay() {
 }
 function updateScrub(fromUser = false) {
   if (!action) return;
+  applyWaiting();
   const t = Math.min(duration, Math.max(0, action.time)); const p = (t / duration) * 1000;
   const s = $('#scrub'); if (!fromUser) s.value = p; s.style.setProperty('--p', (t / duration * 100) + '%');
   $('#tNow').textContent = fmt(t);

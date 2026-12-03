@@ -130,10 +130,24 @@ if src and os.path.exists(src):
 else:
     print('natte_n.png ignoré (donne le chemin de la natte en argument)')
 
-# ----------------------------------------------------------------- sol : herbe sèche (tuile de 6 m)
 S = 1024
-n1 = fbm((S, S), 150, 140, 4); n2 = noise((S, S), 6, 0.9, 141); n3 = noise((S, S), 1.0, 1.0, 142)
-t = np.clip(0.55 * n1 + 0.3 * n2 + 0.15 * n3, 0, 1)
-gr_c = mix((78, 84, 44), (168, 146, 86), t) * (0.92 + 0.12 * n3[..., None])
-save('grass_c.jpg', gr_c, 88); save('grass_n.png', normal_map(0.6 * n2 + 0.4 * n3, 2.6))
+from PIL import ImageDraw, ImageFilter
+# ----------------------------------------------------------------- gazon : brins d'herbe vus de dessus (tuile de 1,2 m)
+img = Image.new('RGB', (S, S), (30, 62, 22)); dr = ImageDraw.Draw(img); rg = np.random.default_rng(170)
+dark, light = np.array((38, 86, 26)), np.array((128, 196, 62))
+for _ in range(42000):
+    x, y = int(rg.integers(0, S)), int(rg.integers(0, S)); ang = rg.uniform(0, 2 * np.pi); L = rg.uniform(10, 30)
+    ex, ey = np.cos(ang) * L, np.sin(ang) * L; k = rg.random() ** 1.4
+    col = tuple(int(v) for v in (dark * (1 - k) + light * k + np.array((rg.uniform(-4, 10), rg.uniform(-6, 6), rg.uniform(-4, 4)))).clip(0, 255))
+    wd = int(rg.choice([1, 2, 2, 3]))
+    for ox in (-S, 0, S):
+        for oy in (-S, 0, S):
+            if -40 < x + ox < S + 40 and -40 < y + oy < S + 40: dr.line([(x + ox, y + oy), (x + ox + ex, y + oy + ey)], fill=col, width=wd)
+img = img.filter(ImageFilter.GaussianBlur(0.7))
+la = np.asarray(img, float) / 255
+shade = 0.86 + 0.22 * fbm((S, S), 120, 180, 3)[..., None]
+la = la * shade
+save('lawn_c.jpg', la, 88)
+lum = (la[..., 1] * 0.7 + la[..., 0] * 0.3)
+save('lawn_n.png', normal_map(gauss(lum, 0.8, 0.8), 6.0))
 print('terminé')
